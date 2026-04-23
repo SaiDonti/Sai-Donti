@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Win Academy — Sales Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">WA</div>
+        <div>
+          <div class="brand-title">Win Academy</div>
+          <div class="brand-sub">Sales Tracker</div>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="log" role="tab" aria-selected="true">Sales Log</button>
+        <button class="tab" data-tab="analytics" role="tab" aria-selected="false">Analytics</button>
+      </nav>
+      <div class="topbar-actions">
+        <input id="search" type="search" placeholder="Search name, email, notes…" />
+        <button id="export-csv" class="btn ghost" title="Export CSV">Export</button>
+        <label class="btn ghost" title="Import CSV">
+          Import
+          <input id="import-csv" type="file" accept=".csv" hidden />
+        </label>
+      </div>
+    </header>
+
+    <main>
+      <!-- =================== SALES LOG TAB =================== -->
+      <section id="tab-log" class="panel active" role="tabpanel">
+        <form id="entry-form" class="card form-grid" autocomplete="off">
+          <h2 class="card-title">Log a call</h2>
+
+          <div class="field">
+            <label>Call date</label>
+            <input type="date" name="date" required />
+          </div>
+
+          <div class="field">
+            <label>Name</label>
+            <input type="text" name="name" placeholder="Full name" required />
+          </div>
+
+          <div class="field">
+            <label>Email</label>
+            <input type="email" name="email" placeholder="name@email.com" />
+          </div>
+
+          <div class="field">
+            <label>Phone</label>
+            <input type="tel" name="phone" placeholder="+1 555 123 4567" />
+          </div>
+
+          <div class="field">
+            <label>Setter</label>
+            <input type="text" name="setter" placeholder="Who set the call" list="setter-list" />
+            <datalist id="setter-list"></datalist>
+          </div>
+
+          <div class="field">
+            <label>Closer</label>
+            <input type="text" name="closer" placeholder="Who ran the call" list="closer-list" />
+            <datalist id="closer-list"></datalist>
+          </div>
+
+          <div class="field">
+            <label>Offer</label>
+            <select name="offer">
+              <option value="">—</option>
+              <option>Mentorship</option>
+              <option>Signals</option>
+              <option>Course</option>
+              <option>1-on-1 Coaching</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Source</label>
+            <select name="source">
+              <option value="">—</option>
+              <option>Instagram</option>
+              <option>TikTok</option>
+              <option>YouTube</option>
+              <option>Referral</option>
+              <option>Organic</option>
+              <option>Paid Ads</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Device</label>
+            <div class="pill-group" data-pill="device">
+              <button type="button" class="pill" data-value="Phone">Phone</button>
+              <button type="button" class="pill" data-value="Laptop">Laptop</button>
+              <button type="button" class="pill" data-value="Tablet">Tablet</button>
+              <button type="button" class="pill" data-value="Unknown">Unknown</button>
+              <input type="hidden" name="device" value="" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Showed up?</label>
+            <div class="pill-group" data-pill="showed">
+              <button type="button" class="pill" data-value="yes">Yes</button>
+              <button type="button" class="pill" data-value="no">No-show</button>
+              <button type="button" class="pill" data-value="reschedule">Reschedule</button>
+              <input type="hidden" name="showed" value="" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Outcome</label>
+            <div class="pill-group" data-pill="outcome">
+              <button type="button" class="pill" data-value="closed">Closed</button>
+              <button type="button" class="pill" data-value="followup">Follow-up</button>
+              <button type="button" class="pill" data-value="lost">Lost</button>
+              <button type="button" class="pill" data-value="pending">Pending</button>
+              <input type="hidden" name="outcome" value="" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Deal value ($)</label>
+            <input type="number" name="dealValue" min="0" step="1" placeholder="e.g. 3000" />
+          </div>
+
+          <div class="field">
+            <label>Cash collected ($)</label>
+            <input type="number" name="cashCollected" min="0" step="1" placeholder="e.g. 1500" />
+          </div>
+
+          <div class="field">
+            <label>Payment plan</label>
+            <select name="paymentPlan">
+              <option value="">—</option>
+              <option>PIF</option>
+              <option>2-pay</option>
+              <option>3-pay</option>
+              <option>4-pay</option>
+              <option>6-pay</option>
+              <option>Financed</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label>Notes</label>
+            <textarea name="notes" rows="3" placeholder="Objection, next step, anything important…"></textarea>
+          </div>
+
+          <div class="form-actions full">
+            <button type="reset" class="btn ghost" id="reset-form">Reset</button>
+            <button type="submit" class="btn primary" id="submit-btn">Add entry</button>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Entries <span id="entry-count" class="muted"></span></h2>
+            <div class="toolbar">
+              <select id="filter-outcome">
+                <option value="">All outcomes</option>
+                <option value="closed">Closed</option>
+                <option value="followup">Follow-up</option>
+                <option value="lost">Lost</option>
+                <option value="pending">Pending</option>
+              </select>
+              <select id="filter-device">
+                <option value="">All devices</option>
+                <option value="Phone">Phone</option>
+                <option value="Laptop">Laptop</option>
+                <option value="Tablet">Tablet</option>
+                <option value="Unknown">Unknown</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="entries-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Name</th>
+                  <th>Contact</th>
+                  <th>Closer</th>
+                  <th>Offer</th>
+                  <th>Device</th>
+                  <th>Show</th>
+                  <th>Outcome</th>
+                  <th class="num">Deal</th>
+                  <th class="num">Cash</th>
+                  <th>Notes</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div id="empty" class="empty">No entries yet. Log your first call above.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== ANALYTICS TAB =================== -->
+      <section id="tab-analytics" class="panel" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Performance</h2>
+            <div class="toolbar">
+              <select id="range">
+                <option value="all">All time</option>
+                <option value="7">Last 7 days</option>
+                <option value="30" selected>Last 30 days</option>
+                <option value="90">Last 90 days</option>
+                <option value="mtd">Month to date</option>
+                <option value="ytd">Year to date</option>
+              </select>
+              <select id="group-by">
+                <option value="none">Overall</option>
+                <option value="closer">By closer</option>
+                <option value="setter">By setter</option>
+                <option value="offer">By offer</option>
+                <option value="source">By source</option>
+                <option value="device">By device</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Leads</div><div class="kpi-value" id="kpi-leads">0</div></div>
+            <div class="kpi"><div class="kpi-label">Shows</div><div class="kpi-value" id="kpi-shows">0</div></div>
+            <div class="kpi"><div class="kpi-label">Show rate</div><div class="kpi-value" id="kpi-show-rate">0%</div></div>
+            <div class="kpi"><div class="kpi-label">Closes</div><div class="kpi-value" id="kpi-closes">0</div></div>
+            <div class="kpi accent"><div class="kpi-label">Close rate</div><div class="kpi-value" id="kpi-close-rate">0%</div></div>
+            <div class="kpi"><div class="kpi-label">Offer-to-close</div><div class="kpi-value" id="kpi-lead-close">0%</div></div>
+            <div class="kpi"><div class="kpi-label">Revenue (booked)</div><div class="kpi-value" id="kpi-revenue">$0</div></div>
+            <div class="kpi accent"><div class="kpi-label">Cash collected</div><div class="kpi-value" id="kpi-cash">$0</div></div>
+            <div class="kpi"><div class="kpi-label">Cash collected %</div><div class="kpi-value" id="kpi-cash-pct">0%</div></div>
+            <div class="kpi"><div class="kpi-label">AOV</div><div class="kpi-value" id="kpi-aov">$0</div></div>
+            <div class="kpi"><div class="kpi-label">Cash per call</div><div class="kpi-value" id="kpi-cash-per-call">$0</div></div>
+            <div class="kpi"><div class="kpi-label">Cash per show</div><div class="kpi-value" id="kpi-cash-per-show">$0</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2 class="card-title">Device split</h2>
+            <div id="device-breakdown" class="bars"></div>
+          </div>
+          <div class="card">
+            <h2 class="card-title">Outcomes</h2>
+            <div id="outcome-breakdown" class="bars"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Breakdown <span class="muted" id="breakdown-label"></span></h2>
+          </div>
+          <div class="table-wrap">
+            <table id="breakdown-table">
+              <thead>
+                <tr>
+                  <th>Group</th>
+                  <th class="num">Leads</th>
+                  <th class="num">Shows</th>
+                  <th class="num">Show %</th>
+                  <th class="num">Closes</th>
+                  <th class="num">Close %</th>
+                  <th class="num">Revenue</th>
+                  <th class="num">Cash</th>
+                  <th class="num">Cash %</th>
+                  <th class="num">AOV</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div id="breakdown-empty" class="empty">Pick a grouping to see a breakdown.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Daily trend</h2>
+          <div id="trend" class="trend"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
